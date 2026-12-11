@@ -1,0 +1,17 @@
+{
+ "name": "泥泥的健康打卡",
+ "short_name": "泥泥打卡",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#FFF8EE",
+ "theme_color": "#FFF8EE",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

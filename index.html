@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#FFF8EE">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>泥泥的健康打卡</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#FFF8EE}
+body{margin:0 auto;color:#5A463A;font-family:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;padding:10px;max-width:540px}
+.frame{border:2.5px dashed #F7B7A3;border-radius:26px;padding:16px 12px 26px}
+.hero{display:flex;align-items:center;justify-content:center;gap:8px;position:relative;padding-top:6px}
+.hero h1{font-size:25px;font-weight:800;color:#E8826B;margin:0;letter-spacing:1px}
+.deco{text-align:center;font-size:14px;letter-spacing:6px;margin-top:2px}
+.deco .h{color:#F9A8A8}.deco .s{color:#FFD36E}
+.sub{text-align:center;font-size:13px;color:#8A6F5C;margin:4px 0 2px}
+.date{text-align:center;font-size:12px;color:#A08672;margin-bottom:12px}
+.prog{background:#fff;border:1.5px solid #F7B7A3;border-radius:18px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.prog b{color:#E8826B;font-size:20px}
+.bar{height:12px;background:#FBE6DD;border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#F7B7A3,#E8826B);border-radius:6px;transition:width .4s}
+.small{font-size:12px;color:#A08672;margin-top:6px}
+.card{border-radius:18px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.num{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}
+.card .tx{flex:1;min-width:0}
+.card .t{font-weight:800;font-size:16px}
+.card .d{font-size:12px;color:#7D6657;margin-top:2px}
+.card .st{font-size:13px;margin-top:4px;font-weight:600}
+.ok{color:#4E9A3F}.bad{color:#D9534F}
+button{font-family:inherit;border:none;cursor:pointer}
+.btn{border-radius:14px;padding:11px 12px;font-size:15px;font-weight:700;color:#fff;min-width:70px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.done{background:#fff!important;color:#4E9A3F;box-shadow:inset 0 0 0 2px #9BD08E}
+.minus{background:rgba(255,255,255,.75);color:#8A6F5C;border-radius:10px;width:30px;height:30px;font-size:18px;margin-right:2px}
+.chips{display:flex;gap:8px;margin-top:7px}
+.chip{flex:1;border-radius:12px;padding:9px 0;font-size:14px;font-weight:700;background:#fff}
+.chip.on{color:#fff!important;box-shadow:none!important}
+h2{font-size:16px;color:#E8826B;margin:20px 0 8px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal div{aspect-ratio:1;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#A08672;border:1.2px solid #F7B7A3}
+.cal div span{font-size:13px;line-height:1.1}
+.cal .today{border:2.5px solid #E8826B}
+.cal .full{background:#FFF1C9;border-color:#F2B544}
+.cal .hd{background:none;border:none;aspect-ratio:auto;font-weight:700;color:#E8826B;font-size:12px}
+.foot{text-align:center;margin-top:18px;line-height:2}
+.foot button{background:none;color:#B9A294;font-size:12px;text-decoration:underline;margin:0 6px}
+#mask{position:fixed;inset:0;background:rgba(90,70,58,.35);display:none;align-items:center;justify-content:center;z-index:9;padding:24px}
+#pop{background:#fff;border-radius:24px;padding:22px 20px;text-align:center;max-width:320px;width:100%;animation:pop .25s;border:2.5px dashed #F7B7A3}
+#pop .e{font-size:64px;line-height:1.1}
+#pop .m{font-size:17px;font-weight:600;margin-top:10px;line-height:1.5}
+#pop .f{font-size:12px;color:#B9A294;margin-top:10px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.shake{animation:shake .5s!important}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="hero"><svg viewBox="0 0 100 100" width="46" height="46"><circle cx="24" cy="24" r="15" fill="#D9A679"/><circle cx="76" cy="24" r="15" fill="#D9A679"/><circle cx="24" cy="24" r="8" fill="#F6D9BD"/><circle cx="76" cy="24" r="8" fill="#F6D9BD"/><circle cx="50" cy="54" r="40" fill="#D9A679"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#F6D9BD"/><circle cx="34" cy="48" r="3.6" fill="#4A3528"/><circle cx="66" cy="48" r="3.6" fill="#4A3528"/><circle cx="24" cy="62" r="6.5" fill="#F9A8A8" opacity=".8"/><circle cx="76" cy="62" r="6.5" fill="#F9A8A8" opacity=".8"/><ellipse cx="50" cy="61" rx="4" ry="2.8" fill="#4A3528"/><path d="M43 67 Q50 74 57 67" stroke="#4A3528" stroke-width="2" fill="none" stroke-linecap="round"/></svg><h1>泥泥的健康打卡表</h1><svg viewBox="0 0 100 100" width="46" height="46"><circle cx="24" cy="24" r="15" fill="#D9A679"/><circle cx="76" cy="24" r="15" fill="#D9A679"/><circle cx="24" cy="24" r="8" fill="#F6D9BD"/><circle cx="76" cy="24" r="8" fill="#F6D9BD"/><circle cx="50" cy="54" r="40" fill="#D9A679"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#F6D9BD"/><circle cx="34" cy="48" r="3.6" fill="#4A3528"/><circle cx="66" cy="48" r="3.6" fill="#4A3528"/><circle cx="24" cy="62" r="6.5" fill="#F9A8A8" opacity=".8"/><circle cx="76" cy="62" r="6.5" fill="#F9A8A8" opacity=".8"/><ellipse cx="50" cy="61" rx="4" ry="2.8" fill="#4A3528"/><path d="M43 67 Q50 74 57 67" stroke="#4A3528" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+<div class="deco"><span class="h">♥</span><span class="s">★</span><span class="h">♥</span><span class="s">★</span><span class="h">♥</span></div>
+<div class="sub">每天进步一点点 · 坚持满一个月，解锁下一关！</div>
+<div class="date" id="elDate"></div>
+<div class="prog">
+  <div>连续全勤 <b id="elStreak">0</b> / 30 天　·　本月全勤 <b id="elMfull">0</b> 天</div>
+  <div class="bar"><i id="elBar" style="width:0"></i></div>
+  <div class="small" id="elProg"></div>
+  <div class="small" id="elSync" onclick="setKey()"></div>
+</div>
+<div id="elCards"></div>
+<h2>★ 本月星星日历 ★</h2>
+<div class="cal" id="elCal"></div>
+<div class="foot"><button onclick="setKey()">云同步设置</button><button onclick="exportData()">导出备份</button><button onclick="importData()">导入备份</button><br><button onclick="resetToday()">重置今天的记录</button></div>
+</div>
+<div id="mask" onclick="hide()"><div id="pop"><div class="e" id="pe"></div><div class="m" id="pm"></div><div class="f">点一下关闭</div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='nini-health-v2',TK='nini-health-key';
+const REPO='Dawnnxue/nini-health-data',API='https://api.github.com/repos/'+REPO+'/contents/data.json';
+let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!data||!data.days)data={days:{},bags:{}};
+if(!data.bags)data.bags={};
+let token=localStorage.getItem(TK)||'';
+const hm=location.hash.match(/key=([\w-]+)/);
+if(hm){token=hm[1];localStorage.setItem(TK,token);history.replaceState(null,'',location.pathname);}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const logical=()=>new Date(Date.now()-4*3600*1000); // 凌晨4点前仍算前一天
+const todayKey=()=>fmt(logical());
+const blank=()=>({smoke:0,water:0,sweet:0,sleep:null,veg:[0,0],supp:[0,0],u:0});
+const day=()=>data.days[todayKey()]||(data.days[todayKey()]=blank());
+const checks=r=>[r.smoke<4,r.water>=1,r.sweet<=1,r.sleep==='ok',r.veg.every(v=>v),r.supp.every(v=>v)];
+const isFull=r=>!!r&&checks(r).every(v=>v);
+
+/* ---------- 云同步（GitHub 私有仓库） ---------- */
+let sha=null,syncT=null,syncing=false,dirty=false,needPush=false;
+const H=()=>({'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json'});
+const SY={local:'📱 目前只保存在这台手机 · 点这里开启云同步',ok:'☁️ 已同步到云端',ing:'☁️ 正在同步…',err:'⚠️ 暂时连不上云端，联网后会自动重试',auth:'⚠️ 同步密钥无效或已过期 · 点这里重新设置'};
+const setSync=s=>{$('elSync').textContent=SY[s]};
+const saveLocal=()=>localStorage.setItem(KEY,JSON.stringify(data));
+function merge(remote){
+  needPush=false;
+  for(const k in remote){const a=data.days[k],b=remote[k];if(!a||(b.u||0)>(a.u||0))data.days[k]=b;}
+  for(const k in data.days){const b=remote[k],a=data.days[k];if((!b&&a.u)||(b&&(a.u||0)>(b.u||0)))needPush=true;}
+}
+async function pull(){
+  if(!token){setSync('local');return false;}
+  try{
+    const res=await fetch(API,{headers:H(),cache:'no-store'});
+    if(res.status===404){
+      const chk=await fetch('https://api.github.com/repos/'+REPO,{headers:H(),cache:'no-store'});
+      if(!chk.ok)throw 401;
+      sha=null;needPush=Object.keys(data.days).length>0;
+    }
+    else if(!res.ok)throw res.status;
+    else{const j=await res.json();sha=j.sha;
+      const remote=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));
+      merge(remote.days||{});}
+    saveLocal();render();setSync('ok');return true;
+  }catch(e){setSync(e===401||e===403?'auth':'err');return false;}
+}
+async function push(){
+  if(!token)return;
+  if(syncing){dirty=true;return;}
+  syncing=true;setSync('ing');
+  try{
+    for(let i=0;i<3;i++){
+      const body={message:'sync '+todayKey(),content:btoa(unescape(encodeURIComponent(JSON.stringify({days:data.days}))))};
+      if(sha)body.sha=sha;
+      const res=await fetch(API,{method:'PUT',headers:H(),body:JSON.stringify(body)});
+      if(res.ok){sha=(await res.json()).content.sha;needPush=false;setSync('ok');break;}
+      if(res.status===409||res.status===422){if(!(await pull()))break;continue;}
+      throw res.status;
+    }
+  }catch(e){needPush=true;setSync(e===401||e===403?'auth':'err');}
+  syncing=false;
+  if(dirty){dirty=false;push();}
+}
+function save(){saveLocal();needPush=true;clearTimeout(syncT);syncT=setTimeout(push,1200);}
+async function startSync(){if(await pull()){if(needPush)push();}}
+function setKey(){
+  const v=prompt('粘贴云同步密钥（留空则只保存在本机）：',token);
+  if(v===null)return;
+  token=v.trim();localStorage.setItem(TK,token);startSync();
+}
+function exportData(){prompt('长按全选并复制下面的备份文字，保存到微信或备忘录：',JSON.stringify({days:data.days}));}
+function importData(){
+  const v=prompt('粘贴之前导出的备份文字：');if(!v)return;
+  try{const o=JSON.parse(v);merge(o.days||{});save();render();alert('导入成功');}catch(e){alert('备份文字不完整，导入失败');}
+}
+
+/* ---------- 文案 ---------- */
+const MSG={
+ water:[['💧','喝水的泥泥最棒了！咕嘟咕嘟～'],['🥰','哼哼，算你乖，身体在偷偷谢谢你呢'],['🌊','补水成功，皮肤都要发光啦'],['👏','这一瓶喝得真漂亮，奖励一个抱抱'],['😘','水喝够了，今天也是水灵灵的泥泥'],['🐳','像小鲸鱼一样会喝水，太可爱了'],['💙','哼哼～我看到啦，好好喝水的你超帅'],['✨','一瓶水下肚，烦恼少一半'],['🫶','记得喝水的人，值得被好好疼爱'],['🏅','喝水小标兵就是你！哼哼，继续保持']],
+ sweet1:[['🧋','今天的甜饮料额度用掉啦，好好享受这一瓶～'],['😋','一瓶刚刚好！剩下的甜交给我来给你'],['🥤','哼哼，喝完这瓶就收手哦，我相信你'],['🍬','今日份的甜已到账，接下来喝水水'],['😉','额度用完啦，明天再喝，说好的哦']],
+ sweetbad:[['😠','哼哼！第二瓶了！说好最多一瓶的呢？'],['😤','甜饮料超标啦，我要鼓起脸生气了，哼哼'],['🥺','又喝一瓶…明天要忍住好不好'],['😡','哼哼，再喝我就把你的饮料都藏起来！']],
+ sleep:[['🌙','准时躺下的泥泥太乖了，晚安，梦里见'],['😴','0点前睡觉达成！明天会是元气满满的一天'],['🛌','哼哼，放下手机，闭上眼睛，我在梦里等你'],['⭐','早睡的人会变好看，你已经很好看了，还要更好看'],['🌛','今天辛苦啦，好好睡一觉，爱你'],['💤','说到做到真帅，晚安我的泥泥'],['🧸','盖好被子，今天的你值得一个好梦'],['🌌','哼哼，早睡打卡成功，奖励明早一个亲亲']],
+ sleeplate:[['🥱','哼哼，已经过0点啦…今天算晚睡，快去睡，明天要早点哦'],['😔','超过0点了，我有点心疼，赶紧躺下吧'],['🌚','熬夜的泥泥要被扣一颗星星，哼哼，现在马上睡觉！']],
+ veg:[['🥦','吃蔬菜的泥泥闪闪发光！'],['🥬','哼哼，这顿有菜，我很满意'],['🥕','维生素到账，给你点个大大的赞'],['🥗','认真吃菜的样子最可爱了'],['🌽','这顿营养均衡，表扬表扬！'],['🍅','乖乖吃菜，身体棒棒'],['🫑','每一口蔬菜都是在对自己好，也是在对我好'],['🥒','又是好好吃饭的一餐，真让人放心'],['💚','看到你好好吃蔬菜，我比吃到糖还开心，哼哼']],
+ vegall:[['🎉','午饭晚饭都有蔬菜！今天的吃饭满分'],['🥇','全天蔬菜达成，哼哼，你是我的骄傲'],['🌈','两顿都有菜，泥泥今天营养超均衡']],
+ supp:[['💊','补剂吃好啦，真让人省心'],['🦸','吃完补剂，战斗力+10'],['🫡','报告收到！这顿的补剂已完成'],['🌟','记得吃补剂的你，自律得好迷人'],['😽','哼哼，乖乖吃了，摸摸头'],['💪','每天一点点，身体会越来越好的'],['🍀','补剂打卡成功，健康值上涨中'],['🤗','不用我提醒就吃了？哼哼，太棒了吧']],
+ suppall:[['🎯','午饭晚饭的补剂都吃了，今天补剂满分！'],['🏅','两次补剂全勤，哼哼，真让我放心'],['💝','今天的补剂任务完成啦，奖励一个大大的抱抱']],
+ smokeok:[['🚬','今天第 {n} 根，还剩 {l} 根额度，慢慢来'],['👀','哼哼，第 {n} 根，我记下了哦，还能抽 {l} 根'],['🙂','第 {n} 根。想抽下一根之前，先深呼吸三下试试？'],['🫣','第 {n} 根啦，剩 {l} 根，省着点用～'],['🌿','第 {n} 根，要不要顺便喝口水？还剩 {l} 根']],
+ smokelast:[['⚠️','第 3 根，今天的额度用完啦！接下来靠你忍住，我相信你'],['🤞','第 3 根了，到此为止好不好？忍住就是胜利'],['🛑','额度清零！哼哼，再抽我可要生气了哦']],
+ smoke4:[['😠','哼哼！第 4 根…今天的目标没守住，我不开心了'],['😤','说好少于 4 根的！哼哼，我生气了'],['😾','第 4 根了，今天的星星飞走了，我气鼓鼓']],
+ smokebad:[['😡','哼哼！第 {n} 根了！我真的生气了！'],['🤬','{n} 根？！把烟放下，现在、立刻、马上！'],['👿','已经 {n} 根了，哼哼，再抽今晚不理你了'],['😡','还抽？第 {n} 根了！我要咬你了'],['💢','{n} 根！！哼哼哼哼，生气生气，哄不好的那种'],['😤','第 {n} 根，我在很认真地生气，也在很认真地担心你']],
+ full:[['🎊','今天六项全部达成！泥泥太厉害了，奖励一颗星星 ⭐'],['🥳','全勤的一天！哼哼，我要抱着你转三圈'],['👑','今日满分！离下一关又近了一步'],['💖','全部做到了，哼哼，我真的好为你骄傲']]
+};
+function pick(cat){
+  let b=data.bags[cat];
+  if(!b||!b.q||!b.q.length){
+    const q=MSG[cat].map((_,i)=>i).sort(()=>Math.random()-.5);
+    if(b&&q.length>1&&q[q.length-1]===b.last)q.unshift(q.pop());
+    b=data.bags[cat]={q:q,last:b?b.last:-1};
+  }
+  const i=b.q.pop();b.last=i;return MSG[cat][i]||MSG[cat][0];
+}
+let timer,pending=null;
+function popup(e,m,angry){
+  $('pe').textContent=e;$('pm').textContent=m;$('mask').style.display='flex';
+  const p=$('pop');p.className='';void p.offsetWidth;if(angry)p.className='shake';
+  if(angry&&navigator.vibrate)navigator.vibrate([120,60,120]);
+  clearTimeout(timer);timer=setTimeout(hide,angry?4500:3200);
+}
+function show(cat,vars,angry){
+  let [e,m]=pick(cat);for(const k in (vars||{}))m=m.split('{'+k+'}').join(vars[k]);
+  popup(e,m,angry);
+}
+function hide(){clearTimeout(timer);$('mask').style.display='none';if(pending){const p=pending;pending=null;p();}}
+function act(k,i){
+  const r=day(),was=isFull(r);
+  if(k==='smoke'){r.smoke++;const n=r.smoke;
+    if(n<3)show('smokeok',{n:n,l:3-n});else if(n===3)show('smokelast');else if(n===4)show('smoke4',{},true);else show('smokebad',{n:n},true);}
+  if(k==='water'){r.water++;show('water');}
+  if(k==='sweet'){r.sweet++;r.sweet===1?show('sweet1'):show('sweetbad',{},true);}
+  if(k==='veg'){r.veg[i]=r.veg[i]?0:1;if(r.veg[i])show(r.veg.every(v=>v)?'vegall':'veg');}
+  if(k==='supp'){r.supp[i]=r.supp[i]?0:1;if(r.supp[i])show(r.supp.every(v=>v)?'suppall':'supp');}
+  if(k==='sleep'){
+    if(r.sleep){r.sleep=null;}
+    else{const h=new Date().getHours();
+      if(h>=18){r.sleep='ok';show('sleep');}
+      else if(h<4){r.sleep='late';show('sleeplate',{},true);}
+      else{popup('☀️','现在还是白天呢，晚上躺下以后再来打卡吧～');return;}}
+  }
+  r.u=Date.now();save();render();
+  if(!was&&isFull(r))pending=()=>show('full');
+}
+function dec(k){const r=day();if(r[k]>0){r[k]--;r.u=Date.now();save();render();}}
+function resetToday(){if(confirm('确定清空今天的记录吗？')){const b=blank();b.u=Date.now();data.days[todayKey()]=b;save();render();}}
+
+/* ---------- 界面 ---------- */
+function card(bg,fg,no,t,d,body,right){return `<div class="card" style="background:${bg}"><div class="num" style="background:${fg}">${no}</div><div class="tx"><div class="t">${t}</div><div class="d">${d}</div>${body}</div>${right||''}</div>`;}
+function render(){
+  const r=day(),c=checks(r),L=logical();
+  $('elDate').textContent=`${L.getFullYear()}年${L.getMonth()+1}月${L.getDate()}日 · 今天已达成 ${c.filter(v=>v).length} / 6`;
+  const st=(ok,txt)=>`<div class="st ${ok?'ok':'bad'}">${txt}</div>`;
+  const b=(k,fg,txt,done)=>`<button class="btn ${done?'done':''}" style="background:${fg}" onclick="act('${k}')">${txt}</button>`;
+  const m=k=>r[k]>0?`<button class="minus" onclick="dec('${k}')">−</button>`:'';
+  const chips=(k,fg)=>`<div class="chips">`+['午饭','晚饭'].map((n,i)=>`<button class="chip ${r[k][i]?'on':''}" style="color:${fg};box-shadow:inset 0 0 0 2px ${fg};${r[k][i]?'background:'+fg:''}" onclick="act('${k}',${i})">${r[k][i]?'✓ ':''}${n}</button>`).join('')+`</div>`;
+  let h='';
+  h+=card('#FBD9D0','#F09A85',1,'少抽烟','每天少于 4 根 · 抽一根点一下',st(c[0],`今天 ${r.smoke} 根 ${c[0]?'✓ 还在目标内':'✗ 超标了'}`),m('smoke')+b('smoke','#F09A85','+1 根'));
+  h+=card('#D3ECF8','#6FB7DE',2,'喝纯净水','至少 1 瓶 · 喝完一瓶点一下',st(c[1],`今天 ${r.water} 瓶 ${c[1]?'✓ 达成':'还没喝够'}`),m('water')+b('water','#6FB7DE','+1 瓶'));
+  h+=card('#FFE9B8','#F2B544',3,'甜饮料','最多 1 瓶 · 喝一瓶点一下',st(c[2],`今天 ${r.sweet} 瓶 ${c[2]?'✓ 还在目标内':'✗ 超标了'}`),m('sweet')+b('sweet','#F2B544','+1 瓶'));
+  h+=card('#E2DAF6','#9C87D6',4,'早睡觉','0 点前躺下 · 躺下后再点',st(c[3],r.sleep==='ok'?'✓ 准时躺下啦':r.sleep==='late'?'✗ 今天过 0 点了':'还没打卡'),b('sleep','#9C87D6',r.sleep?'已打卡':'躺下啦',r.sleep==='ok'));
+  h+=card('#D8F0D2','#7CC06C',5,'吃蔬菜','午饭、晚饭都要有 · 吃到了就点亮',chips('veg','#7CC06C'));
+  h+=card('#FAD7E6','#E88BB0',6,'吃补剂','午饭后、晚饭后各一次',chips('supp','#E88BB0'));
+  $('elCards').innerHTML=h;
+  let s=0,d=new Date(L);if(!isFull(data.days[fmt(d)]))d.setDate(d.getDate()-1);
+  while(isFull(data.days[fmt(d)])){s++;d.setDate(d.getDate()-1);}
+  $('elStreak').textContent=s;$('elBar').style.width=Math.min(100,s/30*100)+'%';
+  $('elProg').textContent=s>=30?'🎉 已经坚持满 30 天，可以解锁下一个目标啦！':`再坚持 ${30-s} 天就能解锁下一关`;
+  const y=L.getFullYear(),mo=L.getMonth(),n=new Date(y,mo+1,0).getDate(),off=(new Date(y,mo,1).getDay()+6)%7;
+  let ch='一二三四五六日'.split('').map(x=>`<div class="hd">${x}</div>`).join('')+'<div class="hd"></div>'.repeat(off),mf=0;
+  for(let i=1;i<=n;i++){const k=fmt(new Date(y,mo,i)),rec=data.days[k],f=isFull(rec);if(f)mf++;
+    ch+=`<div class="${f?'full':''} ${k===todayKey()?'today':''}">${i}<span>${f?'⭐':rec&&rec.u?checks(rec).filter(v=>v).length+'/6':''}</span></div>`;}
+  $('elCal').innerHTML=ch;$('elMfull').textContent=mf;
+}
+render();startSync();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(!syncing&&!needPush)pull();else push();}});
+window.addEventListener('online',()=>{if(needPush)push();else pull();});
+</script>
+</body>
+</html>
